@@ -16,51 +16,121 @@
 <script src="kuoworks/topbar.js" defer></script>
 <script src="kuoworks/tiles.js" defer></script>
 <style>
-  /* Fab 21 page: one idea per tile, one line of text each, a small drawing instead of a paragraph. */
-  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 5vw, 4.5rem); width: min(44rem, 100%); }
-  .stats b { display: block; font-size: clamp(1.9rem, 6vw, 3.75rem); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
-  .stats span { display: block; margin-top: 0.5rem; font-size: 0.8125rem; color: var(--muted); max-width: 11rem; margin-inline: auto; line-height: 1.5; }
+  /* Fab 21 page: one idea per tile, each told by a small moving fab drawing instead of a paragraph.
+     Everything animates once the tile is on screen (.in); prefers-reduced-motion shows the end state. */
+  :root { --hot: #C2382B; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.5rem, 3vw, 2.5rem); width: min(48rem, 100%); margin-top: 1.5rem; }
+  .stats b { display: block; font-size: clamp(1.5rem, 4.6vw, 2.75rem); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stats span { display: block; margin-top: 0.45rem; font-size: 0.6875rem; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
+  .stats .hot b { color: var(--hot); }
 
-  /* Week strip: the frozen day stands out */
+  /* Fab line */
+  .line { width: min(60rem, 100%); }
+  .line svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .line .trk { stroke: var(--line); stroke-width: 2; }
+  .line .tool rect { fill: var(--bg); stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .25s; }
+  .line .tool.busy rect { fill: var(--surface); }
+  .line .tool .led { fill: var(--line); transition: fill .2s; }
+  .line .tool.busy .led { fill: #2E9E5B; }
+  .line text { font-family: Jost, sans-serif; font-size: 11px; letter-spacing: 0.18em; fill: var(--muted); }
+  .line .tool text { fill: var(--fg-2); }
+  .line .lot rect { fill: var(--fg); }
+  .line .lot.hot rect { fill: var(--hot); }
+  .line .lot text { fill: var(--bg); font-size: 8px; letter-spacing: 0.08em; }
+  @media (max-width: 40rem) { .line .lot text { font-size: 9px; } }
+  .line .lot.hot text { fill: #fff; }
+  .line .end { font-size: 10px; }
+  @media (max-width: 40rem) { .line .tool text { font-size: 15px; } .line text { font-size: 15px; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.25rem; } }
+
+  /* Frozen week */
   .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem; width: min(30rem, 92%); }
-  .week div { border: 1px solid #3A3A38; padding: 0.9rem 0 0.8rem; font-size: 0.6875rem; letter-spacing: 0.16em; color: #8A8A88; }
+  .week div { position: relative; border: 1px solid #3A3A38; padding: 0.9rem 0 0.8rem; font-size: 0.6875rem; letter-spacing: 0.16em; color: #8A8A88; transition: background .3s, color .3s, border-color .3s; }
+  .week div::after { content: "·"; display: block; margin-top: 0.35rem; }
+  .week div.scan { border-color: #F5F5F3; color: #F5F5F3; }
   .week div.on { background: #F5F5F3; color: #111; border-color: #F5F5F3; }
-  .week div.on::after { content: "FROZEN"; display: block; margin-top: 0.35rem; font-size: 0.5625rem; letter-spacing: 0.2em; }
+  .week div.on::after { content: "FROZEN"; font-size: 0.5rem; letter-spacing: 0.04em; animation: stamp .45s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes stamp { from { transform: scale(2.2); opacity: 0; } to { transform: none; opacity: 1; } }
   @media (max-width: 30rem) { .week div { letter-spacing: 0.04em; } .week div.on::after { font-size: 0.5rem; letter-spacing: 0.02em; } }
-  .week div:not(.on)::after { content: "·"; display: block; margin-top: 0.35rem; }
+  .plan { display: flex; align-items: flex-end; justify-content: center; gap: 0.5rem; height: 5.5rem; margin-top: 1.75rem; }
+  .plan i { display: block; width: 2.2rem; background: #5A5A57; transition: height .5s ease, background .3s; }
+  .plan.lock i { background: #F5F5F3; }
+  .plan + p { margin-top: 0.6rem; font-size: 0.6875rem; letter-spacing: 0.2em; color: #8A8A88; transition: color .3s; }
+  .plan.lock + p { color: #F5F5F3; }
 
-  /* Trend line with today's point */
-  .trend { width: min(20rem, 86%); }
+  /* Bank trend */
+  .trend { width: min(21rem, 88%); position: relative; }
   .trend svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .trend .ln { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .trend .ln { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 400; stroke-dashoffset: 400; }
+  .in .trend .ln { animation: draw 2.2s ease forwards; }
+  .trend .lim { stroke: var(--hot); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; opacity: .7; }
   .trend .base { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .trend .pt { fill: currentColor; }
+  .trend .pt { fill: var(--hot); opacity: 0; transform-origin: 280px 26px; }
+  .in .trend .pt { animation: pop .3s 2.1s forwards, pulse 1.6s 2.4s infinite; }
   .trend text { fill: var(--muted); font-family: Jost, sans-serif; font-size: 11px; letter-spacing: 0.16em; }
+  .alert { position: absolute; right: -0.5rem; top: -2.6rem; background: var(--hot); color: #fff; font-size: 0.625rem; letter-spacing: 0.16em; padding: 0.35rem 0.7rem; border-radius: 999px; opacity: 0; transform: translateY(6px); white-space: nowrap; }
+  .in .alert { animation: rise .4s 2.5s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.6); } }
+  @keyframes rise { to { opacity: 1; transform: none; } }
 
+  /* Reports automated */
   .big { font-size: clamp(4.5rem, 12vw, 7.5rem); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
   .big small { font-size: 0.28em; color: var(--muted); letter-spacing: 0.12em; margin-left: 0.4rem; }
+  .docs { display: flex; gap: 0.6rem; justify-content: center; margin-top: 1.5rem; }
+  .docs span { width: 2.4rem; height: 3rem; border: 1px solid var(--fg); position: relative; display: grid; place-items: center; font-size: 1rem; color: transparent; transition: background .3s, color .3s; }
+  .docs span::before { content: ""; position: absolute; left: 0.45rem; right: 0.45rem; top: 0.6rem; height: 1px; background: var(--muted); box-shadow: 0 0.4rem 0 var(--muted), 0 0.8rem 0 var(--muted); transition: opacity .3s; }
+  .docs span.ok { background: var(--fg); color: var(--bg); }
+  .docs span.ok::before { opacity: 0; }
 
-  /* Mini bars by group */
-  .bars { display: flex; align-items: flex-end; gap: 0.6rem; height: 8rem; }
-  .bars i { display: block; width: 1.6rem; background: var(--fg); }
-  .bars i:nth-child(2n) { background: var(--muted); }
+  /* PI bars */
+  .bars { display: flex; align-items: flex-end; gap: 0.7rem; height: 9rem; position: relative; }
+  .bars .b { position: relative; width: 1.9rem; height: 100%; display: flex; align-items: flex-end; cursor: default; }
+  .bars .b i { display: block; width: 100%; height: 0; background: var(--fg); transition: height .9s cubic-bezier(.2,.8,.2,1); }
+  .bars .b:nth-child(2n) i { background: var(--muted); }
+  .bars .b em { position: absolute; left: 50%; bottom: calc(var(--h) + 0.35rem); transform: translateX(-50%); font-style: normal; font-size: 0.6875rem; color: var(--fg-2); opacity: 0; transition: opacity .3s .9s; font-variant-numeric: tabular-nums; }
+  .in .bars .b em { opacity: 1; }
+  .in .bars .b i { height: var(--h); }
+  .bars .b:hover i { background: var(--hot); }
+  .bars .b::after { content: attr(data-g); position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 0.4rem; font-size: 0.625rem; letter-spacing: 0.12em; color: var(--muted); }
 
-  /* Fabs meeting in one spec */
-  .hub { width: min(16rem, 80%); }
-  .hub svg { width: 100%; height: auto; display: block; }
-  .hub line { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .hub circle { fill: var(--bg); stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .hub .c { fill: currentColor; }
+  /* EPLM hub */
+  .hub { width: min(16rem, 78%); color: #F5F5F3; }
+  .hub svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .hub line { stroke: #8A8A88; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 80; stroke-dashoffset: 80; }
+  .in .hub line { animation: draw .7s ease forwards; }
+  .hub .n { fill: #111; stroke: #F5F5F3; stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .3s; }
+  .in .hub .n { animation: lit .3s forwards; }
+  @keyframes lit { to { fill: #F5F5F3; } }
+  .hub .c { fill: #F5F5F3; transform-origin: 100px 100px; transform: scale(0); }
+  .in .hub .c { animation: pop .4s 1.9s forwards; }
+  .hub .ct { fill: #111; font-family: Jost, sans-serif; font-size: 9px; letter-spacing: 0.14em; opacity: 0; }
+  .in .hub .ct { animation: rise .3s 2.2s forwards; }
+  .hub .fl { fill: #8A8A88; font-family: Jost, sans-serif; font-size: 9px; letter-spacing: 0.12em; }
 
-  /* 90 days as three steps on one line */
-  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(48rem, 100%); border-top: 1px solid var(--fg); }
-  .steps div { padding: 1.1rem 0.75rem 0; }
+  /* 90 days */
+  .steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(48rem, 100%); padding-top: 1.6rem; }
+  .steps .rail { position: absolute; left: 0; right: 0; top: 0.55rem; height: 1px; background: var(--line); }
+  .steps .fill { position: absolute; left: 0; top: 0.55rem; height: 2px; margin-top: -0.5px; width: 0; background: var(--fg); }
+  .steps .mv { position: absolute; top: 0; left: 0; width: 1.6rem; height: 1.1rem; margin-left: -0.8rem; background: var(--fg); border-radius: 3px; }
+  .steps .mv::after { content: "LOT"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--bg); font-size: 0.4375rem; letter-spacing: 0.06em; }
+  .steps div { padding: 0.9rem 0.75rem 0; opacity: 0.35; transition: opacity .4s; }
+  .steps div.on { opacity: 1; }
   .steps b { display: block; font-size: clamp(2rem, 5vw, 3rem); font-weight: 300; line-height: 1; }
-  .steps span { display: block; margin-top: 0.6rem; color: var(--fg-2); font-size: 0.9375rem; }
+  .steps div span { display: block; margin-top: 0.6rem; color: var(--fg-2); font-size: 0.9375rem; }
 
-  .ct { display: grid; gap: 0.4rem; font-size: clamp(1.0625rem, 2vw, 1.25rem); }
-  .ct a { color: inherit; text-decoration: none; }
-  .ct a:hover { text-decoration: underline; }
+  .ct2 { display: grid; gap: 0.4rem; font-size: clamp(1.0625rem, 2vw, 1.25rem); }
+  .ct2 a { color: inherit; text-decoration: none; }
+  .ct2 a:hover { text-decoration: underline; }
+  .wafer { width: 7rem; height: 7rem; margin-bottom: 1.5rem; animation: spin 24s linear infinite; }
+  .wafer circle { fill: none; stroke: #F5F5F3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .wafer rect { fill: #3A3A38; }
+  .wafer rect.g { fill: #F5F5F3; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
+  }
 </style>
 </head>
 <body>
@@ -80,20 +150,35 @@
     <p class="sub">Jay Kuo, production control planner at TSMC.</p>
     <div class="links"><a class="pill" href="Jay_Kuo_Resume_F21.pdf" target="_blank" rel="noopener">Résumé (PDF)</a><a class="more" href="#contact">Get in touch</a></div>
     <div class="art">
+      <div class="line" aria-hidden="true">
+        <svg viewBox="0 0 900 170" id="fabline">
+          <text x="20" y="40">WAFER START</text>
+          <text x="880" y="40" text-anchor="end" id="lbOut">FAB OUT</text>
+          <line class="trk" x1="20" x2="880" y1="96" y2="96" id="trk"/>
+          <g id="tools"></g>
+          <g id="lots"></g>
+          <g id="hots"></g>
+        </svg>
+      </div>
       <div class="stats">
-        <div><b>~30 h</b><span>a month saved by my automated reports</span></div>
-        <div><b>Daily</b><span>bank status, was weekly</span></div>
-        <div><b>2</b><span>U.S. master's degrees</span></div>
+        <div><b id="cS">0</b><span>Wafer start</span></div>
+        <div><b id="cW">0</b><span>WIP</span></div>
+        <div><b id="cO">0</b><span>Fab out</span></div>
+        <div class="hot"><b id="cH">100%</b><span>Hot lots on time</span></div>
       </div>
     </div>
   </section>
 
-  <section class="tile hero ink" aria-label="Plan">
+  <section class="tile hero ink" aria-label="Plan" id="tPlan">
     <p class="eyebrow">Every week</p>
     <h2>Frozen COD and MPS plan.</h2>
     <p class="sub">I own them for Fab 11 and SSMC.</p>
     <div class="art">
-      <div class="week" aria-hidden="true"><div>MON</div><div>TUE</div><div>WED</div><div class="on">THU</div><div>FRI</div><div>SAT</div><div>SUN</div></div>
+      <div>
+        <div class="week" id="week" aria-hidden="true"><div>MON</div><div>TUE</div><div>WED</div><div data-f>THU</div><div>FRI</div><div>SAT</div><div>SUN</div></div>
+        <div class="plan" id="plan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p id="planT">PLAN MOVING</p>
+      </div>
     </div>
   </section>
 
@@ -103,28 +188,44 @@
     <p class="sub">A trend is caught the day it starts.</p>
     <div class="art">
       <div class="trend" aria-hidden="true">
+        <span class="alert">TREND UP · ASK THE FAB TODAY</span>
         <svg viewBox="0 0 300 120">
           <line class="base" x1="0" x2="300" y1="100" y2="100"/>
-          <polyline class="ln" points="0,78 40,74 80,80 120,72 160,76 200,70 240,52 280,30"/>
-          <circle class="pt" cx="280" cy="30" r="5"/>
-          <text x="232" y="16">TODAY</text>
+          <line class="lim" x1="0" x2="300" y1="44" y2="44"/>
+          <polyline class="ln" points="0,78 40,74 80,80 120,72 160,76 200,70 240,52 280,26"/>
+          <circle class="pt" cx="280" cy="26" r="5"/>
+          <text x="0" y="118">MON</text><text x="262" y="118">TODAY</text>
         </svg>
       </div>
     </div>
   </section>
 
-  <section class="tile half" aria-label="Automate">
+  <section class="tile half" aria-label="Automate" id="tAuto">
     <p class="eyebrow">Excel VBA · SQL · HTML</p>
     <h2>Five reports, automated.</h2>
     <p class="sub">Time back for the planning itself.</p>
-    <div class="art"><p class="big" aria-label="About 30 hours a month">30<small>H / MONTH</small></p></div>
+    <div class="art">
+      <div>
+        <p class="big" aria-label="About 30 hours a month"><span id="cA">0</span><small>H / MONTH</small></p>
+        <div class="docs" id="docs" aria-hidden="true"><span>✓</span><span>✓</span><span>✓</span><span>✓</span><span>✓</span></div>
+      </div>
+    </div>
   </section>
 
   <section class="tile half" aria-label="Pull-in ratio">
     <p class="eyebrow">Every fab</p>
     <h2>Pull-in ratio, self-serve.</h2>
     <p class="sub">By fab, manufacturing group and cycle time.</p>
-    <div class="art"><div class="bars" aria-hidden="true"><i style="height:45%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:62%"></i><i style="height:38%"></i></div></div>
+    <div class="art">
+      <div class="bars" aria-hidden="true">
+        <div class="b" data-g="A" style="--h:46%"><i></i><em>46%</em></div>
+        <div class="b" data-g="B" style="--h:71%"><i></i><em>71%</em></div>
+        <div class="b" data-g="C" style="--h:55%"><i></i><em>55%</em></div>
+        <div class="b" data-g="D" style="--h:88%"><i></i><em>88%</em></div>
+        <div class="b" data-g="E" style="--h:62%"><i></i><em>62%</em></div>
+        <div class="b" data-g="F" style="--h:38%"><i></i><em>38%</em></div>
+      </div>
+    </div>
   </section>
 
   <section class="tile half ink" aria-label="Cross-team">
@@ -132,23 +233,18 @@
     <h2>Every fab, one spec.</h2>
     <p class="sub">Agreed with each fab's FPC before IT.</p>
     <div class="art">
-      <div class="hub" aria-hidden="true" style="color:#F5F5F3">
-        <svg viewBox="0 0 200 200">
-          <line x1="100" y1="100" x2="100" y2="22"/><line x1="100" y1="100" x2="168" y2="62"/><line x1="100" y1="100" x2="168" y2="138"/>
-          <line x1="100" y1="100" x2="100" y2="178"/><line x1="100" y1="100" x2="32" y2="138"/><line x1="100" y1="100" x2="32" y2="62"/>
-          <circle cx="100" cy="22" r="9" style="fill:#111"/><circle cx="168" cy="62" r="9" style="fill:#111"/><circle cx="168" cy="138" r="9" style="fill:#111"/>
-          <circle cx="100" cy="178" r="9" style="fill:#111"/><circle cx="32" cy="138" r="9" style="fill:#111"/><circle cx="32" cy="62" r="9" style="fill:#111"/>
-          <circle class="c" cx="100" cy="100" r="16"/>
-        </svg>
+      <div class="hub" aria-hidden="true">
+        <svg viewBox="0 0 200 200" id="hub"></svg>
       </div>
     </div>
   </section>
 
-  <section class="tile wide" aria-label="First 90 days">
+  <section class="tile wide" aria-label="First 90 days" id="t90">
     <p class="eyebrow">If you hire me</p>
     <h2>My first 90 days.</h2>
     <div class="art">
-      <div class="steps">
+      <div class="steps" id="steps">
+        <span class="rail"></span><span class="fill" id="fill"></span><span class="mv" id="mv"></span>
         <div><b>30</b><span>Learn Fab 21's plan and line.</span></div>
         <div><b>60</b><span>Own one plan end to end.</span></div>
         <div><b>90</b><span>Give one measurable thing back.</span></div>
@@ -161,9 +257,152 @@
     <h2>Let's talk.</h2>
     <p class="sub">Open to relocate to Phoenix.</p>
     <div class="links"><a class="pill" href="mailto:kuohungyi5@gmail.com">Email me</a><a class="more" href="https://linkedin.com/in/jaykuo0619" target="_blank" rel="noopener">LinkedIn</a></div>
-    <div class="art"><div class="ct"><a href="mailto:kuohungyi5@gmail.com">kuohungyi5@gmail.com</a><a href="Jay_Kuo_Resume_F21.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></div></div>
+    <div class="art">
+      <svg class="wafer" viewBox="-50 -50 100 100" aria-hidden="true" id="wafer"><circle r="48"/></svg>
+      <div class="ct2"><a href="mailto:kuohungyi5@gmail.com">kuohungyi5@gmail.com</a><a href="Jay_Kuo_Resume_F21.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></div>
+    </div>
   </section>
 </main>
 <footer class="pfoot"><span>© 2026 Jay Kuo</span><span><a href="./">Home</a> · <a href="resume.html">Résumé</a></span></footer>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
+
+  /* ---- Tiles animate once they are on screen ---- */
+  var hooks = {};
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in'); io.unobserve(e.target);
+      var f = hooks[e.target.id]; if (f) f();
+    });
+  }, { threshold: 0.35 });
+  document.querySelectorAll('.tile').forEach(function (t) { io.observe(t); });
+
+  function count(node, to, ms, fmt) {
+    if (still) { node.textContent = fmt(to); return; }
+    var t0 = performance.now();
+    (function step(t) { var p = Math.min(1, (t - t0) / ms); p = 1 - Math.pow(1 - p, 3); node.textContent = fmt(Math.round(to * p)); if (p < 1) requestAnimationFrame(step); })(t0);
+  }
+
+  /* ---- Hero: a small fab line. Lots queue at each tool, hot lots run faster ---- */
+  var small = window.matchMedia('(max-width: 40rem)').matches;
+  var TOOLS = small ? ['LITHO', 'ETCH', 'CMP'] : ['LITHO', 'ETCH', 'DEP', 'CMP', 'METRO'];
+  var W = small ? 420 : 900, STEP = small ? 105 : 150, TX0 = small ? 105 : 120;
+  var svg = document.getElementById('fabline'), gT = document.getElementById('tools'), gL = document.getElementById('lots'), gH = document.getElementById('hots');
+  if (small) { svg.setAttribute('viewBox', '0 20 ' + W + ' 110'); document.getElementById('lbOut').setAttribute('x', W - 20); document.getElementById('trk').setAttribute('x2', W - 20); }
+  var X0 = 30, X1 = W - 30, tx = [], tEl = [];
+  TOOLS.forEach(function (n, i) {
+    var x = TX0 + i * STEP; tx.push(x);
+    var g = el('g', { 'class': 'tool' }, gT);
+    el('rect', { x: x - 40, y: 52, width: 80, height: 26, rx: 3 }, g);
+    el('circle', { 'class': 'led', cx: x + 31, cy: 59, r: 3 }, g);
+    var t = el('text', { x: x - 30, y: 70 }, g); t.textContent = n;
+    tEl.push(g);
+  });
+  var lots = [], started = 0, out = 0, hotN = 0, last = 0, nextGap = 0, id = 1000;
+  var cS = document.getElementById('cS'), cW = document.getElementById('cW'), cO = document.getElementById('cO');
+  function addLot(x) {
+    var hot = Math.random() < 0.16;
+    var g = el('g', { 'class': 'lot' + (hot ? ' hot' : '') }, hot ? gH : gL);
+    el('rect', { x: -15, y: 88, width: 30, height: 16, rx: 3 }, g);
+    var t = el('text', { x: 0, y: 99, 'text-anchor': 'middle' }, g); t.textContent = hot ? 'HOT' : ('L' + (id++));
+    var L = { g: g, x: x, y: 0, hot: hot, wait: 0, at: -1, v: hot ? 260 : 120 + Math.random() * 40 };
+    lots.push(L); started += 25; if (hot) hotN++;
+    return L;
+  }
+  function draw(L) {
+    if (L.hot) { var near = lots.some(function (o) { return o !== L && !o.hot && Math.abs(o.x - L.x) < 36; }); L.y += ((near ? -20 : 0) - L.y) * 0.25; }
+    L.g.setAttribute('transform', 'translate(' + L.x.toFixed(1) + ' ' + L.y.toFixed(1) + ')');
+  }
+  if (still) {
+    [80, 230, 300, 470, 600, 760].forEach(function (x) { draw(addLot(x)); });
+    cS.textContent = started; cW.textContent = lots.length * 25; cO.textContent = 0;
+  } else {
+    function tick(t) {
+      var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+      nextGap -= dt;
+      if (nextGap <= 0 && lots.length < (small ? 6 : 12)) { draw(addLot(X0)); nextGap = 0.7 + Math.random() * 0.8; }
+      lots.sort(function (a, b) { return b.x - a.x; });
+      var busy = TOOLS.map(function () { return 0; });
+      for (var i = 0; i < lots.length; i++) {
+        var L = lots[i], ahead = i > 0 ? lots[i - 1] : null;
+        if (L.wait > 0) { L.wait -= dt; busy[L.at] = 1; continue; }
+        var nx = L.x + L.v * dt;
+        for (var k = 0; k < tx.length; k++) if (L.x < tx[k] && nx >= tx[k] && L.at !== k) { nx = tx[k]; L.at = k; L.wait = L.hot ? 0.15 : 0.35 + Math.random() * 0.45; }
+        if (ahead && !L.hot && nx > ahead.x - 34) nx = Math.max(L.x, ahead.x - 34);
+        L.x = nx;
+        if (L.x > X1) { L.g.remove(); lots.splice(i, 1); i--; out += 25; continue; }
+        draw(L);
+      }
+      busy.forEach(function (b, k) { tEl[k].classList.toggle('busy', !!b); });
+      cS.textContent = started.toLocaleString('en-US'); cW.textContent = (lots.length * 25).toLocaleString('en-US'); cO.textContent = out.toLocaleString('en-US');
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---- Frozen week: the scan walks the week, the plan settles and locks on the frozen day ---- */
+  var days = document.querySelectorAll('#week div'), plan = document.getElementById('plan'), bars = plan.querySelectorAll('i'), planT = document.getElementById('planT');
+  var lockH = [62, 80, 54, 92, 70, 48];
+  function jiggle() { bars.forEach(function (b, i) { b.style.height = (30 + Math.random() * 65) + '%'; }); }
+  function lock() { bars.forEach(function (b, i) { b.style.height = lockH[i] + '%'; }); plan.classList.add('lock'); planT.textContent = 'PLAN FROZEN'; }
+  hooks.tPlan = function () {
+    if (still) { days[3].classList.add('on'); lock(); return; }
+    function cycle() {
+      days.forEach(function (d) { d.classList.remove('on', 'scan'); }); plan.classList.remove('lock'); planT.textContent = 'PLAN MOVING';
+      var i = 0;
+      (function walk() {
+        days.forEach(function (d) { d.classList.remove('scan'); });
+        if (i < 3) { days[i].classList.add('scan'); jiggle(); i++; setTimeout(walk, 650); return; }
+        days[3].classList.add('on'); lock();
+        setTimeout(cycle, 4200);
+      })();
+    }
+    cycle();
+  };
+
+  /* ---- Automation: hours count up, reports flip to done one by one ---- */
+  hooks.tAuto = function () {
+    count(document.getElementById('cA'), 30, 1600, function (v) { return v; });
+    document.querySelectorAll('#docs span').forEach(function (s, i) { setTimeout(function () { s.classList.add('ok'); }, still ? 0 : 300 + i * 280); });
+  };
+
+  /* ---- EPLM hub: every fab connects into one spec ---- */
+  var hub = document.getElementById('hub'), F = ['F11', 'F12', 'F14', 'F15', 'F16', 'F18'];
+  F.forEach(function (n, i) {
+    var a = -Math.PI / 2 + i * Math.PI / 3, x = 100 + 78 * Math.cos(a), y = 100 + 78 * Math.sin(a);
+    el('line', { x1: x, y1: y, x2: 100, y2: 100, style: 'animation-delay:' + (0.2 + i * 0.25) + 's' }, hub);
+  });
+  F.forEach(function (n, i) {
+    var a = -Math.PI / 2 + i * Math.PI / 3, x = 100 + 78 * Math.cos(a), y = 100 + 78 * Math.sin(a);
+    el('circle', { 'class': 'n', cx: x, cy: y, r: 9, style: 'animation-delay:' + (0.2 + i * 0.25) + 's' }, hub);
+    var t = el('text', { 'class': 'fl', x: x, y: y + (y > 100 ? 24 : -15), 'text-anchor': 'middle' }, hub); t.textContent = 'FPC';
+  });
+  el('circle', { 'class': 'c', cx: 100, cy: 100, r: 20 }, hub);
+  var ct = el('text', { 'class': 'ct', x: 100, y: 103, 'text-anchor': 'middle' }, hub); ct.textContent = 'SPEC';
+
+  /* ---- 90 days: a lot travels 0 to 90 and lights each step ---- */
+  hooks.t90 = function () {
+    var steps = document.querySelectorAll('#steps > div'), fill = document.getElementById('fill'), mv = document.getElementById('mv');
+    if (still) { fill.style.width = '100%'; mv.style.left = '100%'; steps.forEach(function (s) { s.classList.add('on'); }); return; }
+    var t0 = performance.now(), ms = 3200;
+    (function step(t) {
+      var p = Math.min(1, (t - t0) / ms);
+      fill.style.width = (p * 100) + '%'; mv.style.left = (p * 100) + '%';
+      steps.forEach(function (s, i) { if (p >= i / 3 + 0.02) s.classList.add('on'); });
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  };
+
+  /* ---- Contact: a slowly turning wafer ---- */
+  var w = document.getElementById('wafer'), s = 9;
+  for (var gx = -45; gx < 45; gx += s) for (var gy = -45; gy < 45; gy += s) {
+    if (Math.pow(gx + s / 2, 2) + Math.pow(gy + s / 2, 2) < 40 * 40) el('rect', { x: gx + 0.8, y: gy + 0.8, width: s - 1.6, height: s - 1.6, 'class': Math.random() < 0.12 ? 'g' : '' }, w);
+  }
+})();
+</script>
 </body>
 </html>
