@@ -19,28 +19,13 @@
   /* Fab 21 page: one idea per tile, each told by a small moving fab drawing instead of a paragraph.
      Everything animates once the tile is on screen (.in); prefers-reduced-motion shows the end state. */
   :root { --hot: #C2382B; }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.5rem, 3vw, 2.5rem); width: min(48rem, 100%); margin-top: 1.5rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.5rem, 3vw, 2.5rem); width: min(48rem, 100%); margin-top: 1.5rem; }
   .stats b { display: block; font-size: clamp(1.5rem, 4.6vw, 2.75rem); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
   .stats span { display: block; margin-top: 0.45rem; font-size: 0.6875rem; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
   .stats .hot b { color: var(--hot); }
 
-  /* Fab line */
-  .line { width: min(60rem, 100%); }
-  .line svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .line .trk { stroke: var(--line); stroke-width: 2; }
-  .line .tool rect { fill: var(--bg); stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .25s; }
-  .line .tool.busy rect { fill: var(--surface); }
-  .line .tool .led { fill: var(--line); transition: fill .2s; }
-  .line .tool.busy .led { fill: #2E9E5B; }
-  .line text { font-family: Jost, sans-serif; font-size: 11px; letter-spacing: 0.18em; fill: var(--muted); }
-  .line .tool text { fill: var(--fg-2); }
-  .line .lot rect { fill: var(--fg); }
-  .line .lot.hot rect { fill: var(--hot); }
-  .line .lot text { fill: var(--bg); font-size: 8px; letter-spacing: 0.08em; }
-  @media (max-width: 40rem) { .line .lot text { font-size: 9px; } }
-  .line .lot.hot text { fill: #fff; }
-  .line .end { font-size: 10px; }
-  @media (max-width: 40rem) { .line .tool text { font-size: 15px; } .line text { font-size: 15px; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.25rem; } }
+  /* Hero wafer and numbers */
+  @media (max-width: 40rem) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   /* Frozen week */
   .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem; width: min(30rem, 92%); }
@@ -112,8 +97,7 @@
   .steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(48rem, 100%); padding-top: 1.6rem; }
   .steps .rail { position: absolute; left: 0; right: 0; top: 0.55rem; height: 1px; background: var(--line); }
   .steps .fill { position: absolute; left: 0; top: 0.55rem; height: 2px; margin-top: -0.5px; width: 0; background: var(--fg); }
-  .steps .mv { position: absolute; top: 0; left: 0; width: 1.6rem; height: 1.1rem; margin-left: -0.8rem; background: var(--fg); border-radius: 3px; }
-  .steps .mv::after { content: "LOT"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--bg); font-size: 0.4375rem; letter-spacing: 0.06em; }
+  .steps .mv { position: absolute; top: 0.15rem; left: 0; width: 0.8rem; height: 0.8rem; margin-left: -0.4rem; background: var(--fg); border-radius: 50%; }
   .steps div { padding: 0.9rem 0.75rem 0; opacity: 0.35; transition: opacity .4s; }
   .steps div.on { opacity: 1; }
   .steps b { display: block; font-size: clamp(2rem, 5vw, 3rem); font-weight: 300; line-height: 1; }
@@ -122,10 +106,10 @@
   .ct2 { display: grid; gap: 0.4rem; font-size: clamp(1.0625rem, 2vw, 1.25rem); }
   .ct2 a { color: inherit; text-decoration: none; }
   .ct2 a:hover { text-decoration: underline; }
-  .wafer { width: 7rem; height: 7rem; margin-bottom: 1.5rem; animation: spin 24s linear infinite; }
-  .wafer circle { fill: none; stroke: #F5F5F3; stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .wafer rect { fill: #3A3A38; }
-  .wafer rect.g { fill: #F5F5F3; }
+  .wafer { width: clamp(9rem, 22vw, 13rem); height: auto; animation: spin 40s linear infinite; }
+  .wafer circle { fill: none; stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .wafer rect { fill: var(--line); transition: fill 1.2s; }
+  .wafer rect.g { fill: var(--fg); }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   @media (prefers-reduced-motion: reduce) {
@@ -150,21 +134,11 @@
     <p class="sub">Jay Kuo, production control planner at TSMC.</p>
     <div class="links"><a class="pill" href="Jay_Kuo_Resume_F21.pdf" target="_blank" rel="noopener">Résumé (PDF)</a><a class="more" href="#contact">Get in touch</a></div>
     <div class="art">
-      <div class="line" aria-hidden="true">
-        <svg viewBox="0 0 900 170" id="fabline">
-          <text x="20" y="40">WAFER START</text>
-          <text x="880" y="40" text-anchor="end" id="lbOut">FAB OUT</text>
-          <line class="trk" x1="20" x2="880" y1="96" y2="96" id="trk"/>
-          <g id="tools"></g>
-          <g id="lots"></g>
-          <g id="hots"></g>
-        </svg>
-      </div>
+      <svg class="wafer hw" viewBox="-50 -50 100 100" aria-hidden="true" id="wafer"><circle r="48"/></svg>
       <div class="stats">
-        <div><b id="cS">0</b><span>Wafer start</span></div>
-        <div><b id="cW">0</b><span>WIP</span></div>
-        <div><b id="cO">0</b><span>Fab out</span></div>
-        <div class="hot"><b id="cH">100%</b><span>Hot lots on time</span></div>
+        <div><b id="c1">0</b><span>Hours a month saved</span></div>
+        <div><b>Daily</b><span>Bank status, was weekly</span></div>
+        <div><b id="c3">0</b><span>U.S. master's degrees</span></div>
       </div>
     </div>
   </section>
@@ -258,7 +232,6 @@
     <p class="sub">Open to relocate to Phoenix.</p>
     <div class="links"><a class="pill" href="mailto:kuohungyi5@gmail.com">Email me</a><a class="more" href="https://linkedin.com/in/jaykuo0619" target="_blank" rel="noopener">LinkedIn</a></div>
     <div class="art">
-      <svg class="wafer" viewBox="-50 -50 100 100" aria-hidden="true" id="wafer"><circle r="48"/></svg>
       <div class="ct2"><a href="mailto:kuohungyi5@gmail.com">kuohungyi5@gmail.com</a><a href="Jay_Kuo_Resume_F21.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></div>
     </div>
   </section>
@@ -287,62 +260,9 @@
     (function step(t) { var p = Math.min(1, (t - t0) / ms); p = 1 - Math.pow(1 - p, 3); node.textContent = fmt(Math.round(to * p)); if (p < 1) requestAnimationFrame(step); })(t0);
   }
 
-  /* ---- Hero: a small fab line. Lots queue at each tool, hot lots run faster ---- */
-  var small = window.matchMedia('(max-width: 40rem)').matches;
-  var TOOLS = small ? ['LITHO', 'ETCH', 'CMP'] : ['LITHO', 'ETCH', 'DEP', 'CMP', 'METRO'];
-  var W = small ? 420 : 900, STEP = small ? 105 : 150, TX0 = small ? 105 : 120;
-  var svg = document.getElementById('fabline'), gT = document.getElementById('tools'), gL = document.getElementById('lots'), gH = document.getElementById('hots');
-  if (small) { svg.setAttribute('viewBox', '0 20 ' + W + ' 110'); document.getElementById('lbOut').setAttribute('x', W - 20); document.getElementById('trk').setAttribute('x2', W - 20); }
-  var X0 = 30, X1 = W - 30, tx = [], tEl = [];
-  TOOLS.forEach(function (n, i) {
-    var x = TX0 + i * STEP; tx.push(x);
-    var g = el('g', { 'class': 'tool' }, gT);
-    el('rect', { x: x - 40, y: 52, width: 80, height: 26, rx: 3 }, g);
-    el('circle', { 'class': 'led', cx: x + 31, cy: 59, r: 3 }, g);
-    var t = el('text', { x: x - 30, y: 70 }, g); t.textContent = n;
-    tEl.push(g);
-  });
-  var lots = [], started = 0, out = 0, hotN = 0, last = 0, nextGap = 0, id = 1000;
-  var cS = document.getElementById('cS'), cW = document.getElementById('cW'), cO = document.getElementById('cO');
-  function addLot(x) {
-    var hot = Math.random() < 0.16;
-    var g = el('g', { 'class': 'lot' + (hot ? ' hot' : '') }, hot ? gH : gL);
-    el('rect', { x: -15, y: 88, width: 30, height: 16, rx: 3 }, g);
-    var t = el('text', { x: 0, y: 99, 'text-anchor': 'middle' }, g); t.textContent = hot ? 'HOT' : ('L' + (id++));
-    var L = { g: g, x: x, y: 0, hot: hot, wait: 0, at: -1, v: hot ? 260 : 120 + Math.random() * 40 };
-    lots.push(L); started += 25; if (hot) hotN++;
-    return L;
-  }
-  function draw(L) {
-    if (L.hot) { var near = lots.some(function (o) { return o !== L && !o.hot && Math.abs(o.x - L.x) < 36; }); L.y += ((near ? -20 : 0) - L.y) * 0.25; }
-    L.g.setAttribute('transform', 'translate(' + L.x.toFixed(1) + ' ' + L.y.toFixed(1) + ')');
-  }
-  if (still) {
-    [80, 230, 300, 470, 600, 760].forEach(function (x) { draw(addLot(x)); });
-    cS.textContent = started; cW.textContent = lots.length * 25; cO.textContent = 0;
-  } else {
-    function tick(t) {
-      var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
-      nextGap -= dt;
-      if (nextGap <= 0 && lots.length < (small ? 6 : 12)) { draw(addLot(X0)); nextGap = 0.7 + Math.random() * 0.8; }
-      lots.sort(function (a, b) { return b.x - a.x; });
-      var busy = TOOLS.map(function () { return 0; });
-      for (var i = 0; i < lots.length; i++) {
-        var L = lots[i], ahead = i > 0 ? lots[i - 1] : null;
-        if (L.wait > 0) { L.wait -= dt; busy[L.at] = 1; continue; }
-        var nx = L.x + L.v * dt;
-        for (var k = 0; k < tx.length; k++) if (L.x < tx[k] && nx >= tx[k] && L.at !== k) { nx = tx[k]; L.at = k; L.wait = L.hot ? 0.15 : 0.35 + Math.random() * 0.45; }
-        if (ahead && !L.hot && nx > ahead.x - 34) nx = Math.max(L.x, ahead.x - 34);
-        L.x = nx;
-        if (L.x > X1) { L.g.remove(); lots.splice(i, 1); i--; out += 25; continue; }
-        draw(L);
-      }
-      busy.forEach(function (b, k) { tEl[k].classList.toggle('busy', !!b); });
-      cS.textContent = started.toLocaleString('en-US'); cW.textContent = (lots.length * 25).toLocaleString('en-US'); cO.textContent = out.toLocaleString('en-US');
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }
+  /* ---- Hero: numbers count up ---- */
+  count(document.getElementById('c1'), 30, 1600, function (v) { return '~' + v + ' h'; });
+  count(document.getElementById('c3'), 2, 900, function (v) { return v; });
 
   /* ---- Frozen week: the scan walks the week, the plan settles and locks on the frozen day ---- */
   var days = document.querySelectorAll('#week div'), plan = document.getElementById('plan'), bars = plan.querySelectorAll('i'), planT = document.getElementById('planT');
@@ -384,7 +304,7 @@
   el('circle', { 'class': 'c', cx: 100, cy: 100, r: 20 }, hub);
   var ct = el('text', { 'class': 'ct', x: 100, y: 103, 'text-anchor': 'middle' }, hub); ct.textContent = 'SPEC';
 
-  /* ---- 90 days: a lot travels 0 to 90 and lights each step ---- */
+  /* ---- 90 days: a marker travels 0 to 90 and lights each step ---- */
   hooks.t90 = function () {
     var steps = document.querySelectorAll('#steps > div'), fill = document.getElementById('fill'), mv = document.getElementById('mv');
     if (still) { fill.style.width = '100%'; mv.style.left = '100%'; steps.forEach(function (s) { s.classList.add('on'); }); return; }
@@ -397,11 +317,12 @@
     })(t0);
   };
 
-  /* ---- Contact: a slowly turning wafer ---- */
+  /* ---- Hero: a slowly turning wafer, a few dies light up ---- */
   var w = document.getElementById('wafer'), s = 9;
   for (var gx = -45; gx < 45; gx += s) for (var gy = -45; gy < 45; gy += s) {
     if (Math.pow(gx + s / 2, 2) + Math.pow(gy + s / 2, 2) < 40 * 40) el('rect', { x: gx + 0.8, y: gy + 0.8, width: s - 1.6, height: s - 1.6, 'class': Math.random() < 0.12 ? 'g' : '' }, w);
   }
+  if (!still) { var dies = w.querySelectorAll('rect'); setInterval(function () { dies[Math.floor(Math.random() * dies.length)].classList.toggle('g'); }, 450); }
 })();
 </script>
 </body>
