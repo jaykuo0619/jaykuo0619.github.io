@@ -19,6 +19,15 @@
   /* Fab 21 page: one idea per tile, each told by a small moving fab drawing instead of a paragraph.
      Everything animates once the tile is on screen (.in); prefers-reduced-motion shows the end state. */
   :root { --hot: #C2382B; }
+  /* This page keeps the top bar on screen at all times (no fold into a tab). */
+  html.bar-mini [data-collapsible] { transform: none !important; box-shadow: none !important; }
+  .topbar-tab { display: none !important; }
+  main.tiles.snap > .tile { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 3rem + 1px) !important; }
+  /* Title: "the fab" is erased and F21 is typed in its place */
+  .tw.f21 { font-weight: 500; }
+  .caret { display: inline-block; width: 0.06em; height: 0.9em; margin-left: 0.04em; vertical-align: -0.08em; background: currentColor; animation: blink 1s steps(1) infinite; }
+  .caret.off { display: none; }
+  @keyframes blink { 50% { opacity: 0; } }
   .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.5rem, 3vw, 2.5rem); width: min(48rem, 100%); margin-top: 1.5rem; }
   .stats b { display: block; font-size: clamp(1.5rem, 4.6vw, 2.75rem); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
   .stats span { display: block; margin-top: 0.45rem; font-size: 0.6875rem; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
@@ -28,7 +37,7 @@
   @media (max-width: 40rem) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   /* Frozen week */
-  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem; width: min(30rem, 92%); }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem; width: min(28rem, 82vw); }
   .week div { position: relative; border: 1px solid #3A3A38; padding: 0.9rem 0 0.8rem; font-size: 0.6875rem; letter-spacing: 0.16em; color: #8A8A88; transition: background .3s, color .3s, border-color .3s; }
   .week div::after { content: "·"; display: block; margin-top: 0.35rem; }
   .week div.scan { border-color: #F5F5F3; color: #F5F5F3; }
@@ -130,7 +139,7 @@
 <main class="tiles snap">
   <section class="tile hero" aria-label="Fab 21">
     <p class="eyebrow">Fab 21 · Phoenix</p>
-    <h1>Ready to plan from inside the fab.</h1>
+    <h1 aria-label="Ready to plan from inside F21.">Ready to plan from inside <span class="tw" id="tw" aria-hidden="true">the fab</span><span class="caret" id="caret" aria-hidden="true"></span>.</h1>
     <p class="sub">Jay Kuo, production control planner at TSMC.</p>
     <div class="links"><a class="pill" href="Jay_Kuo_Resume_F21.pdf" target="_blank" rel="noopener">Résumé (PDF)</a><a class="more" href="#contact">Get in touch</a></div>
     <div class="art">
@@ -149,7 +158,7 @@
     <p class="sub">I own them for Fab 11 and SSMC.</p>
     <div class="art">
       <div>
-        <div class="week" id="week" aria-hidden="true"><div>MON</div><div>TUE</div><div>WED</div><div data-f>THU</div><div>FRI</div><div>SAT</div><div>SUN</div></div>
+        <div class="week" id="week" aria-hidden="true"><div>MON</div><div>TUE</div><div data-f>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div></div>
         <div class="plan" id="plan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <p id="planT">PLAN MOVING</p>
       </div>
@@ -260,6 +269,19 @@
     (function step(t) { var p = Math.min(1, (t - t0) / ms); p = 1 - Math.pow(1 - p, 3); node.textContent = fmt(Math.round(to * p)); if (p < 1) requestAnimationFrame(step); })(t0);
   }
 
+  /* ---- Title: the fab -> F21 ---- */
+  (function () {
+    var tw = document.getElementById('tw'), caret = document.getElementById('caret');
+    function done() { tw.textContent = 'F21'; tw.classList.add('f21'); setTimeout(function () { caret.classList.add('off'); }, 1600); }
+    if (still) { done(); caret.classList.add('off'); return; }
+    var from = 'the fab', to = 'F21', i = from.length, j = 0;
+    setTimeout(function erase() {
+      if (i > 0) { tw.textContent = from.slice(0, --i); setTimeout(erase, 70); return; }
+      tw.classList.add('f21');
+      (function type() { if (j < to.length) { tw.textContent = to.slice(0, ++j); setTimeout(type, 180); } else done(); })();
+    }, 1400);
+  })();
+
   /* ---- Hero: numbers count up ---- */
   count(document.getElementById('c1'), 30, 1600, function (v) { return '~' + v + ' h'; });
   count(document.getElementById('c3'), 2, 900, function (v) { return v; });
@@ -270,14 +292,14 @@
   function jiggle() { bars.forEach(function (b, i) { b.style.height = (30 + Math.random() * 65) + '%'; }); }
   function lock() { bars.forEach(function (b, i) { b.style.height = lockH[i] + '%'; }); plan.classList.add('lock'); planT.textContent = 'PLAN FROZEN'; }
   hooks.tPlan = function () {
-    if (still) { days[3].classList.add('on'); lock(); return; }
+    if (still) { days[2].classList.add('on'); lock(); return; }
     function cycle() {
       days.forEach(function (d) { d.classList.remove('on', 'scan'); }); plan.classList.remove('lock'); planT.textContent = 'PLAN MOVING';
       var i = 0;
       (function walk() {
         days.forEach(function (d) { d.classList.remove('scan'); });
-        if (i < 3) { days[i].classList.add('scan'); jiggle(); i++; setTimeout(walk, 650); return; }
-        days[3].classList.add('on'); lock();
+        if (i < 2) { days[i].classList.add('scan'); jiggle(); i++; setTimeout(walk, 650); return; }
+        days[2].classList.add('on'); lock();
         setTimeout(cycle, 4200);
       })();
     }
