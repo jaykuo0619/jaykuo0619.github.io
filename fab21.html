@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jay Kuo · Fab 21 Planning</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Jay Kuo, production control planner at TSMC, applying for a planning role at Fab 21, Phoenix.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jay Kuo · Fab 21 Planning">
+<meta property="og:description" content="Production control planner at TSMC. Founder of KUØ WORKS. I build the automation that runs the fab's numbers, and small apps for everyday life.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400&display=swap">
+<link rel="stylesheet" href="kuoworks/style.css">
+<link rel="stylesheet" href="portfolio.css">
+<script src="kuoworks/topbar.js" defer></script>
+<style>
+  /* Portfolio sheet on the KUØ WORKS system. One column of lists, no cards; the Engineering / Planning switch dims the other track. */
+  .pf-mark { font-size: 1rem; letter-spacing: 0.32em; text-decoration: none; color: var(--fg); white-space: nowrap; }
+
+  .pf-hero .wrap { padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2.5rem, 6vw, 4rem); display: grid; gap: 1.5rem; }
+  .name { position: relative; height: clamp(3.2rem, 11vw, 7rem); cursor: pointer; }
+  .name span { position: absolute; left: 0; top: 0; font-size: clamp(3rem, 10.5vw, 6.75rem); font-weight: 300; letter-spacing: 0.06em; line-height: 1; white-space: nowrap; transition: opacity .7s ease; }
+  .name .zh { font-family: "Noto Sans TC", sans-serif; letter-spacing: 0.2em; }
+  .name[data-lang="en"] .zh, .name[data-lang="zh"] .en-n { opacity: 0; }
+  .pf-hero .role { font-size: var(--step-1); color: var(--fg-2); max-width: 32em; }
+  .pf-hero .role a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--fg); }
+  .track { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 0.5rem; }
+  .switch { display: inline-grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--fg); }
+  .switch button { font: inherit; font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; padding: 0.55rem 1rem; background: transparent; color: var(--fg); border: 0; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .tagline { color: var(--fg-2); }
+  [data-track="planning"] .t-eng, [data-track="engineering"] .t-plan { display: none; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--fg); margin-top: clamp(2rem, 5vw, 3rem); }
+  .stat { padding: 1.25rem 1rem 1.25rem 0; min-width: 0; }
+  .stat .n { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat .l { margin-top: 0.6rem; color: var(--muted); font-size: 0.875rem; line-height: 1.55; }
+  @media (max-width: 48rem) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* One list style for apps, tools, research, education */
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--fg); }
+  .rows > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0.35rem 2rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
+  .rows .t { font-size: var(--step-1); line-height: 1.4; }
+  .rows .k { display: block; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 0.25rem; }
+  .rows .d { color: var(--fg-2); font-size: 0.9375rem; }
+  .rows .d a { color: var(--fg); }
+  @media (max-width: 44rem) { .rows > li { grid-template-columns: minmax(0, 1fr); } }
+
+  .xp { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--fg); }
+  .xp > li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 0.25rem 2rem; padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
+  .xp .when { font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); padding-top: 0.45rem; font-variant-numeric: tabular-nums; }
+  .xp h3 { font-size: var(--step-1); }
+  .xp .org { display: block; color: var(--muted); font-size: 0.9375rem; }
+  .xp ul { margin: 0.75rem 0 0; padding-left: 1.1em; color: var(--fg-2); display: grid; gap: 0.35rem; font-size: 0.9375rem; }
+  .xp li li { transition: opacity .25s; }
+  .xp a { color: var(--fg); }
+  [data-track="engineering"] .xp .p-plan, [data-track="planning"] .xp .p-eng { display: none; }
+  @media (max-width: 44rem) { .xp > li { grid-template-columns: minmax(0, 1fr); } }
+
+  .contact h2 { font-size: var(--step-3); }
+  .contact .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .contact .plain { margin-top: 1rem; color: var(--muted); font-size: 0.9375rem; }
+
+  .fit { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--fg); }
+  .fit > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0.35rem 2rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
+  .fit .ask { font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 0.35rem; }
+  .fit .q { font-size: var(--step-1); line-height: 1.4; }
+  .fit .a { color: var(--fg-2); font-size: 0.9375rem; }
+  .fit .a b { color: var(--fg); font-weight: 500; }
+  @media (max-width: 44rem) { .fit > li { grid-template-columns: minmax(0, 1fr); } }
+  .days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--fg); }
+  .days > div { padding: 1.25rem 1.25rem 1.25rem 0; border-right: 1px solid var(--line); }
+  .days > div + div { padding-left: 1.25rem; }
+  .days > div:last-child { border-right: 0; }
+  .days .w { font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .days h3 { margin: 0.5rem 0 0.6rem; font-size: var(--step-1); }
+  .days p { color: var(--fg-2); font-size: 0.9375rem; }
+  @media (max-width: 48rem) { .days { grid-template-columns: minmax(0, 1fr); } .days > div, .days > div + div { padding: 1.25rem 0; border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header class="gbar" id="gbar" data-collapsible data-tab="JAY KUO" data-tab-label="Open menu"><div class="in">
+  <a class="mark" href="./">JAY KUO</a>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gnav"><svg viewBox="0 0 18 18" fill="none" stroke-width="1.2"><path d="M2 6h14M2 12h14"/></svg></button>
+  <nav id="gnav" aria-label="Site">
+    <a href="#fit">Fit</a>
+    <a href="#toolbox">Toolbox</a>
+    <a href="#days">First 90 days</a>
+    <a href="resume.html#planning">Résumé</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</div></header>
+
+<main id="top">
+<section class="pf-hero">
+  <div class="wrap">
+    <p class="label">For TSMC Arizona · Fab 21 · Phoenix</p>
+    <h1 style="font-size:clamp(2.25rem,6.5vw,4.25rem);font-weight:300;letter-spacing:0.02em;line-height:1.12;max-width:14em">I read the fab's numbers every morning. I'd like to help make them.</h1>
+    <p class="role">I'm Jay Kuo, a Production Control Integration Planner at TSMC. I own the weekly frozen plan for two overseas fabs, monitor daily status for every fab, and build the tools that make that work fast. I studied in the United States, I'm confident working in English with a local team, and I like an international environment. I'm applying for a planning role at Fab 21 as a local hire, ready to move to Phoenix.</p>
+    <div class="stats">
+      <div class="stat"><p class="n">2.5+</p><p class="l">years in TSMC production planning, fab and advanced packaging</p></div>
+      <div class="stat"><p class="n">~30 h</p><p class="l">a month returned to the team by five automated reports</p></div>
+      <div class="stat"><p class="n">Daily</p><p class="l">bank status, was weekly; under 3 minutes to refresh</p></div>
+      <div class="stat"><p class="n">2</p><p class="l">U.S. master's degrees: Georgia Tech CS, UW Information Management</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="fit" aria-labelledby="fit-h">
+  <div class="wrap">
+    <div class="section-head"><p class="label">01 · Fit</p><h2 id="fit-h">What a fab planner does, and where I already do it</h2></div>
+    <ol class="fit">
+      <li><div><span class="ask">Fab planning</span><p class="q">Manage fab operations: priority lots, wafer starts, in-line WIP, bottleneck tools.</p></div>
+        <p class="a"><b>Today:</b> I own the daily production Detection report. Priority lot late, long queue WIP and production late each get their own follow-up rhythm, which I set with my team. For late fabs I open the item-level detail myself before the meeting, so the question to the fab is specific.</p></li>
+      <li><div><span class="ask">Fab planning</span><p class="q">Monitor operation KPIs and control schedules and resources.</p></div>
+        <p class="a"><b>Today:</b> I monitor WIP bank levels across all fabs and the daily performance of two fabs, and compile the weekly pull-in ratio report for every fab. A daily bank refresh shows a trend when it starts, so I can ask the fab about release status the same day instead of a week later.</p></li>
+      <li><div><span class="ask">Fab planning</span><p class="q">Bridge headquarters demand planning, resource planning and the fab team.</p></div>
+        <p class="a"><b>Today:</b> I own the weekly frozen COD and the MPS plan for Fab 11 and SSMC, and added product-mix advice to Fab 11's monthly output plan from pull-in levels by manufacturing group.</p></li>
+      <li><div><span class="ask">Also needed</span><p class="q">Programming skills.</p></div>
+        <p class="a"><b>Today:</b> Excel VBA, SQL, Python and browser dashboards. Five recurring reports automated, about 30 hours a month back to the team. M.S. in Computer Science from Georgia Tech.</p></li>
+      <li><div><span class="ask">Also needed</span><p class="q">Cross-function and cross-organization projects.</p></div>
+        <p class="a"><b>Today:</b> EPLM system revamp: aligned requirements with every fab's FPC and dry-ran the scenarios before handing IT one agreed spec. Earlier: Lot Plan revamp with IT, FPC and APC, and Early Wafer Start verification (candidate pool projected 2.4×). I host the rotating daily production meeting and the weekly forum.</p></li>
+      <li><div><span class="ask">Also needed</span><p class="q">Communication and presentation, in English.</p></div>
+        <p class="a"><b>Today:</b> two master's degrees earned in the U.S. (University of Washington, Georgia Tech), TOEFL 107, and English-language work with an external consulting firm on data assessment and backend process flow.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="toolbox" aria-labelledby="tools-h">
+  <div class="wrap">
+    <div class="section-head"><p class="label">02 · Toolbox</p><h2 id="tools-h">Built for planners, in daily use<span class="en">Internal tools, so no screens or real numbers here. Happy to walk through them in an interview.</span></h2></div>
+    <ul class="rows">
+      <li><div><span class="t">Pull-In Ratio Explorer</span><span class="k">VBA · HTML · Self-serve BI</span></div><p class="d">A pivot-style browser workbook over the pull-in ratio: fab, manufacturing-group and cycle-time-group views, a drill into numerator and denominator for every cell, version history, and one-click Excel export.</p></li>
+      <li><div><span class="t">Bank Status Dashboard</span><span class="k">VBA · SQL · HTML</span></div><p class="d">Turned a weekly manual report into a daily one-click refresh: abnormal-bank rules coded from planners' judgment, trend per fab and stage, and a first-in-first-out monitor. Under 3 minutes a day, was 30–60.</p></li>
+      <li><div><span class="t">Detection Report Wording</span><span class="k">VBA · Meeting ops</span></div><p class="d">Builds the meeting host's wording and keeps a daily history, so every item traces back to the day it was first detected. The report now reaches the host by 9:10 instead of after 9:40.</p></li>
+      <li><div><span class="t">Fab Indices Mail</span><span class="k">VBA · Outlook</span></div><p class="d">Merges every fab's daily indices into one mail with one agreed wording for miss reasons, and flags which fab and which index is out of spec.</p></li>
+      <li><div><span class="t">Cut-off Rule Analysis</span><span class="k">VBA · HTML</span></div><p class="d">Compares current and proposed cut-off rules case by case and shows how many days earlier or later each case would move.</p></li>
+      <li><div><span class="t">Auto Output Plan Generator</span><span class="k">VBA · SQL</span></div><p class="d">Builds the weekly backend Output Plan without manual pulls. About 6 hours a week saved.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="days" aria-labelledby="days-h">
+  <div class="wrap">
+    <div class="section-head"><p class="label">03 · Plan</p><h2 id="days-h">If you hired me: my first 90 days</h2></div>
+    <div class="days">
+      <div><p class="w">Days 1 – 30</p><h3>Learn Fab 21's side of the plan.</h3><p>Shadow the planning cycle from the fab's seat, walk the line with the manufacturing team, and map Fab 21's local systems and data against the views I already use.</p></div>
+      <div><p class="w">Days 31 – 60</p><h3>Own one deliverable end to end.</h3><p>Take over a recurring plan or KPI report, agree on its standard with the people who use it, and keep it on time every cycle.</p></div>
+      <div><p class="w">Days 61 – 90</p><h3>Give one measurable thing back.</h3><p>Propose one improvement with a number on it, such as hours saved, an earlier morning status, or a cleaner handoff to headquarters, and run it in production.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section contact" id="contact" aria-labelledby="ct-h" style="border-bottom:0">
+  <div class="wrap">
+    <p class="label">04 · Contact</p>
+    <h2 id="ct-h" style="margin-top:0.75rem">Ready to start the next lot in Phoenix.</h2>
+    <div class="actions">
+      <a class="btn" href="mailto:kuohungyi5@gmail.com">Email me</a>
+      <a class="btn ghost" href="Jay_Kuo_Resume_F21.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
+      <a class="btn ghost" href="https://linkedin.com/in/jaykuo0619" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+    <p class="plain">kuohungyi5@gmail.com · open to relocate to Phoenix, AZ</p>
+  </div>
+</section>
+</main>
+
+<footer class="pfoot"><span>© 2026 Jay Kuo</span><span><a href="./">Home</a> · <a href="resume.html">Résumé</a> · <a href="Jay_Kuo_Resume_F21.pdf">Résumé PDF</a></span></footer>
+</body>
+</html>
